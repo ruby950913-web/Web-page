@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedCare Expo Radar｜輔具・長照・遠距與智慧醫療展覽雷達</title>
+  <meta name="description" content="僅收錄國內外輔具、長照、遠距醫療與智慧醫療展覽公告資訊。每 3 天自動抓取更新，內建互動地圖、展場交通指南與一日雙展最佳路程規劃。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Dreamy Aurora Backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="sparkle-grid"></div>
+  </div>
+
+  <!-- Top Navigation & Auto-Sync Status -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" id="brandHome">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" fill="url(#sparkGrad)"/>
+            <circle cx="19" cy="5" r="1.5" fill="#A5B4FC"/>
+            <circle cx="5" cy="18" r="1.2" fill="#7DD3FC"/>
+            <defs>
+              <linearGradient id="sparkGrad" x1="3" y1="2" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA"/>
+                <stop offset="0.55" stop-color="#818CF8"/>
+                <stop offset="1" stop-color="#C084FC"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">MedCare Expo Radar</span>
+          <span class="brand-sub">僅展覽資訊・互動地圖與一日雙展規劃</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn pill-btn-primary" id="jumpToMapPlannerBtn" title="跳至互動地圖與一日雙展最佳路程規劃">
+          <span>🗺️ 地圖 & 一日雙展路線</span>
+        </button>
+        <button type="button" class="pill-btn pill-btn-soft" id="openLiveSearchBtn" title="即時連網自搜尋全球最新展覽情報">
+          <span>✨ 線上自搜尋展覽</span>
+        </button>
+        <button type="button" class="pill-btn pill-btn-glass" id="openAutoSyncBtn" title="檢視每 3 天自動抓取排程與來源">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="syncStatusShort">每 3 天自動更新</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Section -->
+    <section class="hero-card glass-panel">
+      <div class="hero-badge-row">
+        <span class="dream-tag">📅 僅收錄國內外展覽公告（無雜訊新聞）</span>
+        <span class="dream-tag dream-tag-accent" id="lastUpdatedBadge">上次自動抓取：讀取中...</span>
+        <span class="dream-tag dream-tag-sky" id="nextSyncBadge">下次排程：計算中...</span>
+      </div>
+
+      <h1 class="hero-title">
+        全球<span class="gradient-text">輔具・長照・遠距與智慧醫療</span>展覽公告
+      </h1>
+      <p class="hero-desc">
+        專注彙整台灣與國際指標性醫療照護展覽檔期、展館地圖與交通抵達指南。系統<strong>每 3 天自動抓取更新</strong>，支援即時關鍵字自搜尋、多維篩選，並可智慧規劃「一日雙展最佳路程」。
+      </p>
+
+      <!-- Instant Search Bar -->
+      <div class="search-box-wrap">
+        <div class="search-input-shell">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="輸入關鍵字即時搜尋展覽名稱、城市、國家、展館、主題（例：ATLife、南港展覽館、高雄、日本、杜塞道夫、AI...）"
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" aria-label="清除搜尋">✕</button>
+          <button type="button" id="triggerWebSearchBtn" class="inline-discover-btn" title="若站內找不到，點此直接連網探索最新展覽">
+            線上探索
+          </button>
+        </div>
+
+        <div class="quick-keywords" aria-label="熱門搜尋關鍵字">
+          <span class="quick-label">熱門快搜：</span>
+          <button type="button" class="quick-chip" data-kw="南港展覽館">南港展覽館</button>
+          <button type="button" class="quick-chip" data-kw="ATLife">ATLife</button>
+          <button type="button" class="quick-chip" data-kw="高雄">高雄展覽館</button>
+          <button type="button" class="quick-chip" data-kw="日本">日本</button>
+          <button type="button" class="quick-chip" data-kw="德國">德國</button>
+          <button type="button" class="quick-chip" data-kw="AI">AI 智慧</button>
+          <button type="button" class="quick-chip" data-kw="遠距">遠距診療</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="stats-strip" id="statsStrip">
+        <div class="stat-pill">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">符合展覽總數</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statDomestic">0</span>
+          <span class="stat-label">🇹🇼 國內展覽</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statIntl">0</span>
+          <span class="stat-label">🌏 國外展覽</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statUpcoming90">0</span>
+          <span class="stat-label">⏳ 90 天內開展</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-dimensional Filter Bar -->
+    <section class="filter-panel glass-panel" aria-label="展覽篩選工具列">
+      <div class="filter-row">
+        <div class="filter-group">
+          <span class="filter-title">主題領域（可多選）</span>
+          <div class="chip-group" id="categoryFilters">
+            <button type="button" class="filter-chip active" data-cat="all">
+              ✨ 全部領域 <span class="chip-count" data-count="all">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-cat="輔具">
+              🦾 輔具 <span class="chip-count" data-count="輔具">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-cat="長照">
+              🏡 長照 <span class="chip-count" data-count="長照">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-cat="遠距醫療">
+              📡 遠距醫療 <span class="chip-count" data-count="遠距醫療">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-cat="智慧醫療">
+              🧠 智慧醫療 <span class="chip-count" data-count="智慧醫療">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">展覽地區</span>
+          <div class="chip-group" id="regionFilters">
+            <button type="button" class="filter-chip active" data-region="all">🌐 全部地區</button>
+            <button type="button" class="filter-chip" data-region="國內">🇹🇼 國內（台灣）</button>
+            <button type="button" class="filter-chip" data-region="國外">🌏 國外（國際）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row filter-row-secondary">
+        <div class="filter-inline-controls">
+          <label class="select-wrap">
+            <span>開展時間：</span>
+            <select id="timeFilter" class="dream-select">
+              <option value="upcoming">即將開展／展出中</option>
+              <option value="all">全部檔期（含已結束）</option>
+              <option value="90days">未來 90 天內</option>
+              <option value="180days">未來半年內</option>
+            </select>
+          </label>
+
+          <label class="select-wrap">
+            <span>月份篩選：</span>
+            <select id="monthFilter" class="dream-select">
+              <option value="all">全部月份</option>
+            </select>
+          </label>
+
+          <label class="select-wrap">
+            <span>排序方式：</span>
+            <select id="sortOrder" class="dream-select">
+              <option value="date-asc">開展日期（由近到遠）</option>
+              <option value="date-desc">開展日期（由遠到近）</option>
+              <option value="domestic-first">國內展覽優先</option>
+              <option value="updated-desc">最新抓取優先</option>
+            </select>
+          </label>
+
+          <button type="button" class="filter-chip bookmark-filter-btn" id="bookmarkOnlyBtn">
+            ⭐ 已收藏 (<span id="bookmarkCount">0</span>)
+          </button>
+        </div>
+
+        <div class="view-controls">
+          <div class="view-toggle" role="group" aria-label="切換檢視模式">
+            <button type="button" class="view-btn active" data-view="grid" title="卡片檢視">卡片</button>
+            <button type="button" class="view-btn" data-view="timeline" title="時程清單檢視">時程表</button>
+          </div>
+          <button type="button" class="reset-btn" id="resetFiltersBtn">重設篩選</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Map & One-Day Two-Exhibition Route Studio -->
+    <section class="map-studio glass-panel" id="mapRouteStudio" aria-label="互動地圖與一日雙展最佳路程規劃">
+      <div class="studio-header">
+        <div>
+          <span class="dream-tag dream-tag-sky">🗺️ 動態展館地圖 ・ 交通抵達指南 ・ 一日雙展最佳路程</span>
+          <h2 class="studio-title">互動展場地圖與一日雙展路程規劃</h2>
+        </div>
+        <div class="map-zoom-presets" role="group" aria-label="地圖區域快速聚焦">
+          <button type="button" class="quick-chip map-region-btn" data-zoom="taiwan">🇹🇼 台灣展館</button>
+          <button type="button" class="quick-chip map-region-btn" data-zoom="japan">🇯🇵 日本展館</button>
+          <button type="button" class="quick-chip map-region-btn" data-zoom="europe">🇪🇺 歐洲展館</button>
+          <button type="button" class="quick-chip map-region-btn" data-zoom="world">🌐 全球總覽</button>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <!-- Interactive Leaflet Map -->
+        <div class="map-canvas-wrap">
+          <div id="expoMap" class="expo-map" aria-label="展覽地點互動地圖"></div>
+          <div id="mapFallback" class="map-fallback hidden">
+            <div class="empty-orb">🗺️</div>
+            <p>目前處於離線或地圖圖磚受限環境，下方仍可完整檢視交通抵達方式與計算一日雙展最佳動線。</p>
+          </div>
+          <div class="map-legend">
+            <span><i class="legend-dot dot-domestic"></i> 國內展覽</span>
+            <span><i class="legend-dot dot-intl"></i> 國外展覽</span>
+            <span><i class="legend-line"></i> 雙展最佳動線</span>
+            <span class="basemap-switch-wrap">
+              圖資：
+              <button type="button" class="quick-chip basemap-btn active" data-basemap="openfreemap">✨ 全球地圖</button>
+              <button type="button" class="quick-chip basemap-btn" data-basemap="nlsc">🇹🇼 台灣國土測繪</button>
+              <button type="button" class="quick-chip basemap-btn" data-basemap="osmfr">🌍 街道圖</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Interactive Tabs: Arrival Guide & Two-Expo Route Planner -->
+        <div class="studio-side">
+          <div class="studio-tabs" role="tablist">
+            <button type="button" class="studio-tab active" data-tab="transit" role="tab" aria-selected="true">
+              🚇 如何抵達展場
+            </button>
+            <button type="button" class="studio-tab" data-tab="planner" role="tab" aria-selected="false">
+              🧭 一日雙展最佳路程
+            </button>
+          </div>
+
+          <!-- Tab 1: Arrival & Transit Guide -->
+          <div id="tabTransit" class="studio-tab-panel">
+            <div class="transit-picker-row">
+              <label for="transitExpoSelect" class="filter-title">選擇要查詢抵達方式的展覽：</label>
+              <select id="transitExpoSelect" class="dream-select select-full"></select>
+            </div>
+            <div id="transitDetailsBox" class="transit-details-box"></div>
+          </div>
+
+          <!-- Tab 2: One-Day Two-Expo Optimal Route Planner -->
+          <div id="tabPlanner" class="studio-tab-panel hidden">
+            <div class="planner-controls">
+              <div class="planner-select-grid">
+                <label class="planner-field">
+                  <span>展場 A</span>
+                  <select id="routeExpoA" class="dream-select select-full"></select>
+                </label>
+                <button type="button" class="swap-btn" id="swapRouteBtn" title="對調展場 A / B">⇄</button>
+                <label class="planner-field">
+                  <span>展場 B</span>
+                  <select id="routeExpoB" class="dream-select select-full"></select>
+                </label>
+              </div>
+
+              <div class="planner-action-bar">
+                <button type="button" class="pill-btn pill-btn-primary" id="autoBestPairBtn">
+                  ✨ 自動推薦最佳一日雙展
+                </button>
+                <button type="button" class="pill-btn pill-btn-soft" id="clearRouteBtn">
+                  清除地圖路線
+                </button>
+              </div>
+
+              <div class="planner-presets">
+                <span class="quick-label">推薦雙展情境：</span>
+                <button type="button" class="quick-chip route-preset" data-a="atlife-taiwan-2027" data-b="taispo-2027">
+                  🔥 5月南港同日雙展（ATLife＋TaiSPO）
+                </button>
+                <button type="button" class="quick-chip route-preset" data-a="smart-city-health-taipei-2027" data-b="cares-expo-taipei-2027">
+                  台北南港雙館預演
+                </button>
+                <button type="button" class="quick-chip route-preset" data-a="taiwan-healthcare-expo-2027" data-b="happy-aging-kaohsiung-2027">
+                  北高高鐵一日預演
+                </button>
+              </div>
+            </div>
+
+            <div id="routePlanResult" class="route-plan-result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="results-toolbar">
+      <p class="results-summary" id="resultsSummary">正在載入展覽資訊...</p>
+    </div>
+
+    <!-- Exhibition Cards / Timeline Container -->
+    <section id="expoContainer" class="expo-grid" aria-live="polite"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="empty-state glass-panel hidden">
+      <div class="empty-orb" aria-hidden="true">🔮</div>
+      <h3>目前條件下沒有符合的展覽公告</h3>
+      <p>您可以調整篩選條件，或使用「線上自搜尋展覽」直接連網搜尋全球最新展會情報。</p>
+      <div class="empty-actions">
+        <button type="button" class="pill-btn pill-btn-primary" id="emptyResetBtn">顯示所有展覽</button>
+        <button type="button" class="pill-btn pill-btn-soft" id="emptyLiveSearchBtn">✨ 用「線上自搜尋」找找看</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>MedCare Expo Radar</strong> — 僅收錄國內外輔具、長照、遠距醫療與智慧醫療展覽公告
+      </div>
+      <div class="footer-meta">
+        <span>自動化排程：每 3 天抓取一次（GitHub Actions / 本機排程）</span>
+        <span>・</span>
+        <button type="button" class="text-link-btn" id="footerAutoSyncLink">查看自動更新設定</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Exhibition Detail -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card glass-panel">
+      <button type="button" class="modal-close" id="closeDetailModal" aria-label="關閉視窗">✕</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Live Self-Search (線上自搜尋展覽) -->
+  <div class="modal-backdrop hidden" id="liveSearchModal" role="dialog" aria-modal="true" aria-labelledby="liveSearchTitle">
+    <div class="modal-card modal-card-wide glass-panel">
+      <button type="button" class="modal-close" id="closeLiveSearchModal" aria-label="關閉視窗">✕</button>
+      <div class="modal-head">
+        <span class="dream-tag dream-tag-accent">✨ 即時連網自搜尋引擎</span>
+        <h2 id="liveSearchTitle">線上自搜尋最新醫療／照護／輔具展覽</h2>
+        <p class="modal-subtitle">
+          直接輸入想找的展覽關鍵字，系統會即時查詢公開展會與新聞 RSS，並自動過濾保留「展覽／博覽會／展會」相關公告。
+        </p>
+      </div>
+
+      <form id="liveSearchForm" class="live-search-form">
+        <input
+          type="text"
+          id="liveSearchInput"
+          class="live-search-input"
+          placeholder="例如：輔具 展覽 2027、telemedicine expo 2027、日本 長照 展"
+          required
+        />
+        <button type="submit" class="pill-btn pill-btn-primary" id="liveSearchSubmit">開始搜尋</button>
+      </form>
+
+      <div class="live-presets">
+        <span>快速探索：</span>
+        <button type="button" class="quick-chip live-preset" data-q="輔具 長照 展覽">輔具長照展</button>
+        <button type="button" class="quick-chip live-preset" data-q="智慧醫療 遠距醫療 展覽">智慧/遠距醫療展</button>
+        <button type="button" class="quick-chip live-preset" data-q="assistive technology rehabilitation expo 2027">國際輔具展</button>
+        <button type="button" class="quick-chip live-preset" data-q="telehealth digital health conference exhibition 2027">國際遠距醫療展</button>
+      </div>
+
+      <div id="liveSearchStatus" class="live-status">請輸入關鍵字或點擊上方快速探索標籤開始搜尋。</div>
+      <div id="liveSearchResults" class="live-results-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 3-Day Auto-Update Pipeline Info -->
+  <div class="modal-backdrop hidden" id="autoSyncModal" role="dialog" aria-modal="true" aria-labelledby="autoSyncTitle">
+    <div class="modal-card modal-card-wide glass-panel">
+      <button type="button" class="modal-close" id="closeAutoSyncModal" aria-label="關閉視窗">✕</button>
+      <div class="modal-head">
+        <span class="dream-tag dream-tag-sky">🤖 全自動 3 日更新排程</span>
+        <h2 id="autoSyncTitle">每 3 天自動抓取更新機制</h2>
+        <p class="modal-subtitle">
+          無需任何手動編輯，後端排程腳本會定期抓取國內外展覽來源、過濾非展覽文章、自動分類四大學科並同步更新網站資料。
+        </p>
+      </div>
+
+      <div class="sync-grid">
+        <div class="sync-box">
+          <h4>⏱️ 排程狀態摘要</h4>
+          <ul class="sync-kv" id="syncKvList"></ul>
+        </div>
+        <div class="sync-box">
+          <h4>🛡️ 展覽純淨過濾規則</h4>
+          <p class="sync-note">
+            抓取腳本會自動比對「展覽、博覽會、Expo、Trade Fair、Exhibition、Show」等展會特徵詞，同時排除一般醫療新聞、股價報導與業配文章，確保網站<strong>僅呈現展覽資訊</strong>。
+          </p>
+        </div>
+      </div>
+
+      <div class="sync-box">
+        <h4>📡 追蹤資料來源（共 <span id="sourceCountLabel">0</span> 組）</h4>
+        <div id="sourcesList" class="sources-list"></div>
+      </div>
+
+      <div class="sync-box">
+        <h4>🚀 零手動全自動部署方式（2 種任選）</h4>
+        <div class="deploy-steps">
+          <div>
+            <strong>方式 A｜GitHub Pages + GitHub Actions（推薦・全雲端免費）</strong>
+            <p>將本專案上傳至 GitHub 並啟用 GitHub Pages，內建的 <code>.github/workflows/auto-fetch.yml</code> 會依 <code>cron: '0 0 */3 * *'</code> 每 3 天自動抓取並更新網站。</p>
+          </div>
+          <div>
+            <strong>方式 B｜Windows 本機每 3 天自動排程</strong>
+            <p>於專案目錄以 PowerShell 執行 <code>.\scripts\update_local.ps1</code> 可立即抓取更新；執行 <code>.\scripts\register_windows_task.ps1</code> 可建立每 3 天自動執行的 Windows 排程。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local fallback data bundle (enables opening index.html directly via file://) -->
+  <script src="data/exhibitions.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Non-blocking async Leaflet + OpenFreeMap (no API key, no 403) loader -->
+  <script>
+    (function () {
+      function loadCss(href) {
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = href;
+        document.head.appendChild(css);
+      }
+      function loadScript(src, onLoad, onErr) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        if (onLoad) s.onload = onLoad;
+        if (onErr) s.onerror = onErr;
+        document.body.appendChild(s);
+      }
+
+      function loadMapLibreChain() {
+        loadCss("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css");
+        loadScript("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js", function () {
+          loadScript("https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js", function () {
+            if (typeof window.__onMapLibreReady === "function") {
+              window.__onMapLibreReady();
+            }
+          });
+        });
+      }
+
+      loadCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+      loadScript(
+        "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+        function () {
+          if (typeof window.__onLeafletReady === "function") {
+            window.__onLeafletReady();
+          }
+          loadMapLibreChain();
+        },
+        function () {
+          loadCss("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
+          loadScript("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", function () {
+            if (typeof window.__onLeafletReady === "function") {
+              window.__onLeafletReady();
+            }
+            loadMapLibreChain();
+          });
+        }
+      );
+    })();
+  </script>
+</body>
+</html>
